@@ -3,7 +3,7 @@
 **Public transit routes and access to jobs and essential services**
 
 An interactive map of how many jobs, grocery stores, banks, hospitals, libraries and community colleges the
-residents of each block group can reach by public transit and by car within 15, 30, 45 or 60 minutes, in 85 U.S.
+residents of each block group can reach by public transit and by car within 15, 30, 45 or 60 minutes, in 86 U.S.
 metropolitan areas, 2023–2025, with filters by income, car ownership, race and ethnicity, and poverty.
 
 **Map:** https://smh172.github.io/transit-access-map/
