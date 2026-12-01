@@ -178,8 +178,9 @@
     const ag = meta.agencies;
     const hasRail = meta.routes.some((r) => r.kind === 'rail'), hasFerry = meta.routes.some((r) => r.kind === 'ferry');
     const modes = hasRail && hasFerry ? 'Buses, trains and ferries' : hasRail ? 'Buses and trains' : hasFerry ? 'Buses and ferries' : 'Buses';
-    const agTxt = ag.length === 0 ? 'the' : ag.length === 1 ? `the ${ag[0]}`
-      : ag.length <= 3 ? `the ${ag.slice(0, -1).join(', ')} and ${ag[ag.length - 1]}` : `the ${ag.slice(0, 2).join(', ')} and ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][ag.length - 2] || ag.length - 2} other agencies'`;
+    // the agencies' names without "the" ("the SEPTA", the app pane's look, 2026-11-30)
+    const agTxt = ag.length === 0 ? 'the' : ag.length === 1 ? ag[0]
+      : ag.length <= 3 ? `${ag.slice(0, -1).join(', ')} and ${ag[ag.length - 1]}` : `${ag.slice(0, 2).join(', ')} and ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][ag.length - 2] || ag.length - 2} other agencies'`;
     X.sources = `${modes} follow ${agTxt} schedules for a ${meta.weekday} in ${meta.month} ${meta.year}, not live locations. Jobs: LODES, ${meta.jobs_year}.`;
     X.hint = meta.runs ? '<strong>Select a block group</strong> to see its nearby buses and the jobs it can reach.'
       : '<strong>Select a block group</strong> to see the jobs it can reach.';
@@ -556,10 +557,19 @@
     const meta = M.meta;
     const sv = serving(g);   // null while the stop calls load
     const p = M.bgByG.get(g) || {};
+    // a train's or ferry's line by its full name where the file gives one ("Montclair-Boonton Line", not "BNTN"), a
+    // bus's by its number (the app pane's look, 2026-11-30)
+    const label = (r) => (r.kind !== 'bus' && r.long ? r.long : r.name || r.long);
     const names = (sv ? sv.routes : []).map((r) => meta.routes[r]).sort((a, b) => (a.agency === b.agency
-      ? (a.name || a.long).localeCompare(b.name || b.long, 'en', { numeric: true }) : a.agency.localeCompare(b.agency)));
+      ? label(a).localeCompare(label(b), 'en', { numeric: true }) : a.agency.localeCompare(b.agency)));
     const byAgency = {};
-    names.forEach((r) => { (byAgency[r.agency] = byAgency[r.agency] || []).push(r.name || r.long); });
+    names.forEach((r) => { (byAgency[r.agency] = byAgency[r.agency] || []).push(label(r)); });
+    // the count is every run stopping nearby, trains and ferries too, so its words name what stops there (until
+    // 2026-12-01 "Buses stopping nearby" whatever stopped)
+    const kinds = new Set(names.map((r) => r.kind));
+    const nb = [kinds.has('bus') || !kinds.size ? 'buses' : '', kinds.has('rail') ? 'trains' : '', kinds.has('ferry') ? 'ferries' : ''].filter(Boolean);
+    const nbText = nb.length === 1 ? nb[0] : `${nb.slice(0, -1).join(', ')} and ${nb[nb.length - 1]}`;
+    const nbHead = nbText[0].toUpperCase() + nbText.slice(1);
     const gap = sv && sv.peak > 0 ? 120 / sv.peak : 0;
     const every = sv && sv.peak > 0 ? `About one every ${gap < 1.5 ? `${Math.round(gap * 60)} seconds` : `${Math.round(gap)} minutes`}. ` : '';
     // the car-to-transit ratio, as the Access tab computes it
@@ -598,8 +608,8 @@
         ${wait ? waitRow('Car vs. public transit') : `<div class="row"><div class="row-top"><span class="row-label">Car vs. public transit</span>
           ${rv ? `<span class="row-value${r !== null ? '' : ' na'}">${rv}</span>` : '<span class="row-value na">No value</span>'}</div>
           <div class="row-note">${rn}</div></div>`}
-        <div class="section-title">Buses</div>
-        <div class="nb-row"><span>Buses stopping nearby, 7 to 9 a.m.</span><strong>${sv ? fmt.format(sv.peak) : wait}</strong></div>
+        <div class="section-title">${nbHead}</div>
+        <div class="nb-row"><span>${nbHead} stopping nearby, 7 to 9 a.m.</span><strong>${sv ? fmt.format(sv.peak) : wait}</strong></div>
         ${where ? `<div class="sel-routes">${where}</div>` : ''}
       </div>`;
   }

@@ -428,7 +428,14 @@ body[data-tab="routes"] .maplibregl-popup, body[data-tab="routes"] .maplibregl-m
 body[data-tab="routes"] .bg-tip .maplibregl-popup-content span { display: block; font-weight: 400; color: var(--muted); }
 body[data-tab="routes"] .bg-tip .maplibregl-popup-content span.act { margin-top: 2px; font-weight: 700; color: var(--accent); }
 /* phones: the options sit in the panel, as on the Access tab */
-@media (max-width: 760px) { #r-clock { font-size: 26px; } }
+@media (max-width: 760px) {
+  #r-clock { font-size: 26px; }
+  /* the Show boxes big enough to tap: rows 32 px tall, the boxes 18 px (rows 19 px until 2026-12-01: the app pane's
+     look, 2026-11-30) */
+  .toggles { gap: 0 8px; }
+  .toggles label { min-height: 32px; }
+  .toggles input { width: 18px; height: 18px; margin: 0 3px 0 0; }
+}
 
 /* ---------- the walkthrough (2026-11-19), in the manner of the Opportunity Atlas's "Get started" window: the page
    dimmed but for the parts the steps name, each with its number in a ring, and the window over the map ---------- */

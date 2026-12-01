@@ -565,7 +565,7 @@
       </div>
       ${extra}
       ${filterOn() ? filterSummary(m) : ''}
-      <p class="facts">${fmt.format(m.n_bg)} block groups. Public transit times use ${q === 4 ? 'all four' : q} quarter${q === 1 ? '' : 's'}
+      <p class="facts">${fmt.format(m.n_bg)} block groups. Public transit times use ${['', 'one', 'two', 'three', 'all four'][q] || q} quarter${q === 1 ? '' : 's'}
       of ${m.year} schedules. ${asOf}</p>
     </div>
     <p class="hint">Select a block group to see how it compares with the rest of the metro.</p>`;
@@ -687,7 +687,7 @@
       if (props.g !== S.pinnedProps.g) setCompare(id, props);
     } else {
       pin(id, props);
-      showCard(() => $('#card > :not(.back)'));
+      showCard(() => $('#card > .card'));   // the card, not a metro's note above it (until 2026-12-01 the note)
     }
   }
   // On a phone the panel is a short scrolling box under the map, so a selected block group's card is scrolled to its
@@ -1153,6 +1153,19 @@
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
   });
   map.touchZoomRotate.disableRotation();
+  // The map takes its size from its box when it is made, and MapLibre (4.7.1) passes over the first change of size its
+  // own watch reports. A box that changes size in that moment (a window, or a frame on another site, still opening)
+  // left the street map and routes in a corner, the vehicles at full size, until a reload (the app's pane, 2026-11-30).
+  // So the page watches the box too, and resizes the map whenever its drawing and its box differ (2026-12-01).
+  const mapBox = map.getContainer();
+  const fitBox = () => {
+    const cv = map.getCanvas();
+    const w = mapBox.clientWidth;
+    const h = mapBox.clientHeight;
+    if (w && h && (cv.clientWidth !== w || cv.clientHeight !== h)) map.resize();
+  };
+  if (window.ResizeObserver) new ResizeObserver(fitBox).observe(mapBox);
+  map.once('load', fitBox);
   map.getCanvasContainer().addEventListener('mouseenter', () => { S.onMap = true; });
   map.getCanvasContainer().addEventListener('mouseleave', () => { S.onMap = false; });
   // The map options take the top right, so the zoom buttons sit at the bottom right, above the credits (a
@@ -1552,7 +1565,9 @@
         { d: 'Choose jobs or a service, and travel by public transit or by car.', at: ['#controls .layers', '#controls .modes'] },
         { d: 'Set the travel time, from 15 to 60 minutes.', at: ['#controls .time'] },
         { d: 'Filter the block groups by income, car ownership, race and ethnicity, or poverty.', at: ['#controls .filters'] },
-        { d: 'In a metro, select a block group to see its counts and compare it with another.', at: ['#card > :not(.back)'] },
+        // the card and the hint, the hint alone on the national map (until 2026-12-01 everything under the back button,
+        // a metro's note too, so the number sat beside the note: the app pane's look, 2026-11-30)
+        { d: 'In a metro, select a block group to see its counts and compare it with another.', at: ['#card > .card', '#card > .hint'] },
       ],
     },
     routes: {

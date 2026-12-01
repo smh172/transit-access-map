@@ -20,13 +20,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- each data folder's version, from its files' contents (publish/stamp_versions.py): every data file the page
        fetches carries its folder's version, so a page and its data change together -->
-  <meta name="data-versions" content="metros=cbc52220fc,bg=d3f6e1dafb,acs=4e4b25aa0a,times=3bf7599884,routes=b0ee7f0a4c">
+  <meta name="data-versions" content="metros=cbc52220fc,bg=d3f6e1dafb,acs=4e4b25aa0a,times=3bf7599884,routes=a66598dbb4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="style.css?v=be75457485" rel="stylesheet">
-  <link rel="preload" href="routes.js?v=90d00b0966" as="script">
+  <link href="style.css?v=efac6f93e1" rel="stylesheet">
+  <link rel="preload" href="routes.js?v=118d38261e" as="script">
 </head>
 <!-- One page for the two tabs, Routes and buses and Jobs and essential services, on one map and one panel: a tab swaps
      the panel's contents and the map's layers without reloading (Sierra, 2026-11-17: "it would be cool if it doesnt
@@ -34,7 +34,7 @@
      build it"). data-tab is the tab the page opens on; routes.html is this page opening on the Routes and buses tab,
      written from this file by publish/make_routes_page.py, and the main address opens on that tab too (the script
      after the tabs). The routes tab's script, routes.js, loads on the first visit to that tab. -->
-<body data-tab="routes" data-routes="routes.js?v=90d00b0966">
+<body data-tab="routes" data-routes="routes.js?v=118d38261e">
   <div id="app">
     <aside id="panel" aria-label="Metro and details">
       <header class="brand">
@@ -361,6 +361,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=7b1b2714f6"></script>
+  <script src="app.js?v=87fdc108eb"></script>
 </body>
 </html>
