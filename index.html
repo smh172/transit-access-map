@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="style.css?v=efac6f93e1" rel="stylesheet">
+  <link href="style.css?v=a0d25dbea0" rel="stylesheet">
 </head>
 <!-- One page for the two tabs, Routes and buses and Jobs and essential services, on one map and one panel: a tab swaps
      the panel's contents and the map's layers without reloading (Sierra, 2026-11-17: "it would be cool if it doesnt
@@ -32,7 +32,7 @@
      build it"). data-tab is the tab the page opens on; routes.html is this page opening on the Routes and buses tab,
      written from this file by publish/make_routes_page.py, and the main address opens on that tab too (the script
      after the tabs). The routes tab's script, routes.js, loads on the first visit to that tab. -->
-<body data-tab="access" data-routes="routes.js?v=118d38261e">
+<body data-tab="access" data-routes="routes.js?v=fd7312bd6d">
   <div id="app">
     <aside id="panel" aria-label="Search and details">
       <header class="brand">
@@ -224,17 +224,16 @@
             <div class="speednote">Sped up: 3 min/sec</div>
             <div class="section-title">Show</div>
             <div class="toggles">
-              <!-- "Bus routes", since the box shows or hides the buses and their route lines together (Sierra, 2026-11-19:
-                   "buses can be changed to bus routes"; asked to choose between Bus, Rail, Route lines and her wording:
-                   "Bus routes, as I said") -->
+              <!-- "Buses" and "Rail", each showing or hiding those vehicles and their route lines, and no box for the
+                   route lines alone (Sierra, 2026-12-01: "lets change it to busses, rail and i dont think we need an
+                   option to turn off routes"). From 2026-11-19 to 2026-12-01 "Bus routes", "Rail" and "Routes" (Sierra:
+                   "buses can be changed to bus routes"; "Bus routes, as I said"), which read oddly side by side. -->
               <!-- each box with the colors it shows: dark lines and yellow buses, blue rail (Sierra, 2026-11-30: "it
                    doesnt seem to say anywhere the blue is rail. maybe where the buttons are to uncheck?") -->
-              <label><input type="checkbox" id="r-t-bus" checked> <svg class="sw" width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="#1d2027" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="6" r="3.8" fill="#ffc61a" stroke="#1d2027" stroke-width="1.2"/></svg>Bus routes</label>
+              <label><input type="checkbox" id="r-t-bus" checked> <svg class="sw" width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="#1d2027" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="6" r="3.8" fill="#ffc61a" stroke="#1d2027" stroke-width="1.2"/></svg>Buses</label>
               <!-- rail on its own, for a metro whose bus schedules are incomplete (Sierra, 2026-11-17: "maybe for those
                    cities a just rail toggle"); shown where the metro has rail or ferries -->
-              <label id="r-t-rail-label"><input type="checkbox" id="r-t-rail" checked> <svg class="sw" width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="#115697" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="6" r="3.8" fill="#115697" stroke="#ffffff" stroke-width="1.2"/></svg><span id="r-t-rail-text">Rail</span></label>
-              <label><input type="checkbox" id="r-t-route" checked> Routes</label>
-            </div>
+              <label id="r-t-rail-label"><input type="checkbox" id="r-t-rail" checked> <svg class="sw" width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="#115697" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="6" r="3.8" fill="#115697" stroke="#ffffff" stroke-width="1.2"/></svg><span id="r-t-rail-text">Rail</span></label>            </div>
           </div>
         </div>
       </section>
@@ -359,6 +358,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=87fdc108eb"></script>
+  <script src="app.js?v=0030699343"></script>
 </body>
 </html>

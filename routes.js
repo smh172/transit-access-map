@@ -45,7 +45,8 @@
   let T = P0, playing = !still;
   let sel = null;            // the picked block group: {g, trips: Set, routes: [...], stops: [...], tag: [lng, lat]}
   let hoverG = '';           // the block group under the pointer
-  const show = { bus: true, rail: true, routes: true };   // the Bus routes, Rail and Routes boxes
+  const show = { bus: true, rail: true };   // the Buses and Rail boxes (no Routes box since 2026-12-01)
+  let nudgedSlug = '';                      // the last metro whose call to select a block group glowed
 
   let active = false;        // the tab is shown
   let view = null;           // what the tab shows: 'national' or 'metro' (null before the first)
@@ -193,7 +194,7 @@
     X.railText = hasRail && hasFerry ? 'Rail and ferries' : hasRail ? 'Rail' : 'Ferries';
     X.key = `
     <div class="lg-key">
-      <span>${swatch(INK, '#ffc61a', INK)}Bus routes</span>
+      <span>${swatch(INK, '#ffc61a', INK)}Buses</span>
       ${X.anyRail ? `<span>${swatch(RAIL, RAIL, '#ffffff')}${X.railText}</span>` : ''}
       <span class="lg-wide"><svg width="30" height="14" aria-hidden="true"><line x1="2" y1="3.5" x2="28" y2="3.5" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><line x1="2" y1="10.5" x2="28" y2="10.5" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/></svg>Wider lines: more ${X.anyRail ? 'trips' : 'buses'}, 7 to 9 a.m.</span>
       <span class="lg-stop"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#ffffff" stroke="${INK}" stroke-width="1.4"/></svg>A stop within a 5-minute walk of the selected block group</span>
@@ -337,7 +338,9 @@
     vis(BG_LAYERS, on);
     if (on) applyRouteVis(); else vis(ROUTE_LAYERS, false);
   }
-  // route lines by kind, as the Bus routes, Rail and Routes boxes say (the vehicles follow the same boxes in draw())
+  // route lines by kind, as the Buses and Rail boxes say (the vehicles follow the same boxes in draw()); the lines
+  // always show for the kinds shown, since the Routes box came out (Sierra, 2026-12-01: "i dont think we need an option
+  // to turn off routes")
   function applyRouteVis() {
     if (!layersMade) return;
     const kf = show.bus && show.rail ? null : show.bus ? ['==', ['get', 'kind'], 'bus']
@@ -345,9 +348,9 @@
     const hiBase = ['in', ['get', 'i'], ['literal', sel ? sel.routes : []]];
     map.setFilter('r-routes-casing', kf);
     map.setFilter('r-routes-hi', kf ? ['all', hiBase, kf] : hiBase);
-    vis(['r-routes-casing', 'r-routes-hi'], show.routes);
-    vis(['r-routes-line'], show.routes && show.bus);
-    vis(['r-routes-tram'], show.routes && show.rail);
+    vis(['r-routes-casing', 'r-routes-hi'], true);
+    vis(['r-routes-line'], show.bus);
+    vis(['r-routes-tram'], show.rail);
   }
 
   // ---------- the vehicles ----------
@@ -444,8 +447,8 @@
   function resetSettings() {
     T = P0;
     setPlaying(!still);
-    show.bus = true; show.rail = true; show.routes = true;
-    ['r-t-bus', 'r-t-rail', 'r-t-route'].forEach((id) => { $(id).checked = true; });
+    show.bus = true; show.rail = true;
+    ['r-t-bus', 'r-t-rail'].forEach((id) => { $(id).checked = true; });
     showClock();
   }
   // the shared metro menu: the metro shown, without "Choose a metro" (the routes page's menu had none at a metro)
@@ -470,7 +473,7 @@
     $('r-back').hidden = true;
     $('r-note').hidden = true;
     $('r-clickhint-text').innerHTML = '<strong>Choose a metro</strong> or search for an address to see its public transit routes and buses.';
-    $('r-clickhint').classList.remove('off');
+    $('r-clickhint').classList.remove('off', 'metro', 'nudge');
     $('r-sel').classList.remove('on');
     $('r-sel').innerHTML = '';
     $('r-t-rail-label').hidden = false;
@@ -491,6 +494,10 @@
     document.title = `${TITLE}, ${M.meta.short}`;
     $('r-sources').textContent = M.sources;
     $('r-clickhint-text').innerHTML = M.hint;
+    // at a metro the call to select a block group is filled in the tab's color and glows once for each metro opened
+    // (Sierra, 2026-12-01: "when youre at the city level, the select a block group button needs to be more obvious")
+    $('r-clickhint').classList.add('metro');
+    if (M.slug !== nudgedSlug) { nudgedSlug = M.slug; WR.nudge($('r-clickhint')); }
     // the metro's note, where its schedule files leave out its main public transit or run none on the date
     $('r-note').textContent = M.meta.note || '';
     $('r-note').hidden = !M.meta.note;
@@ -931,8 +938,6 @@
   scrub.addEventListener('input', () => { T = Number(scrub.value); });
   $('r-t-bus').addEventListener('change', (e) => { show.bus = e.target.checked; applyRouteVis(); });
   $('r-t-rail').addEventListener('change', (e) => { show.rail = e.target.checked; applyRouteVis(); });
-  $('r-t-route').addEventListener('change', (e) => { show.routes = e.target.checked; applyRouteVis(); });
-
   // ---------- the address search, as on the Access tab: a place in the metro shown selects its block group; a place
   // in another metro opens that metro there ----------
   async function search(q) {

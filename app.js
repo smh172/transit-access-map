@@ -19,6 +19,16 @@
   // Car vs. transit: transit reaches none while a car reaches some. A mid gray, not black: for hospitals and community
   // colleges most block groups are in this group, and black buried the ramp.
   const NONE_TRANSIT = '#8c8f96';
+  // the pointer of the call to select a block group, as the routes tab's (index.html, #r-clickhint)
+  const POINTER_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5l14.5 8.2-6.3 1.7-2.6 6.4z" fill="currentColor" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  // a glow that rings an element three times and fades (style.css, ".nudge"), not where the viewer asks for less motion
+  // (2026-12-01: the call to select a block group, when a metro opens)
+  function nudge(el) {
+    if (!el || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    el.classList.remove('nudge');
+    void el.offsetWidth;   // so the animation starts again
+    el.classList.add('nudge');
+  }
   const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
   const US_BOUNDS = [[-124.8, 24.4], [-66.9, 49.4]];
   const LOAD_ZOOM = 6.5;   // block groups load from this zoom
@@ -552,7 +562,12 @@
     const extra = jobs ? '' : `<p class="facts">${sv.reach}% of block groups reach at least one ${L.one} by public transit within
       ${S.tau} minutes. ${has(sm.near) ? `Where one is within 90 minutes, the median trip to the nearest takes ${sm.near} minutes.`
       : `No block group has one within 90 minutes by public transit.`}</p>`;
-    return `${back}${noteHTML(m.slug)}<div class="card card-metro">
+    // at a metro's level the call to select a block group comes first, filled in the tab's color, and glows when the
+    // metro opens (Sierra, 2026-12-01: "when youre at the city level, the select a block group button needs to be more
+    // obvious"); until then a gray line under the card, often below the fold. Over a national circle, the gray line.
+    const callout = S.hoverMetro ? '' : `<div class="callout metro" data-m="${esc(m.slug)}">${POINTER_SVG}<span><strong>Select a
+      block group</strong> to see how it compares with the rest of the metro.</span></div>`;
+    return `${back}${noteHTML(m.slug)}${callout}<div class="card card-metro">
       <div class="card-head"><span class="level level-metro">Metro overview</span>
         <div class="place">${esc(menuName(m.name))}</div></div>
       <div class="section-title">${L.label} within ${S.tau} minutes, median block group</div>
@@ -568,7 +583,7 @@
       <p class="facts">${fmt.format(m.n_bg)} block groups. Public transit times use ${['', 'one', 'two', 'three', 'all four'][q] || q} quarter${q === 1 ? '' : 's'}
       of ${m.year} schedules. ${asOf}</p>
     </div>
-    <p class="hint">Select a block group to see how it compares with the rest of the metro.</p>`;
+    ${S.hoverMetro ? '<p class="hint">Select a block group to see how it compares with the rest of the metro.</p>' : ''}`;
   }
 
   // ---------- comparing two block groups (Sierra, 2026-11-12: "yes add comparisons") ----------
@@ -635,6 +650,9 @@
     // over the kept block group itself, the card stays the kept one (with its buttons)
     const isPinned = !!S.pinnedProps && (!S.hoverProps || S.hoverProps.g === S.pinnedProps.g);
     $('#card').innerHTML = p ? blockGroupHTML(p, isPinned) : summaryHTML();
+    // the call to select a block group glows once for each metro opened, not on every redraw of the card
+    const call = document.querySelector('#card .callout.metro');
+    if (call && call.dataset.m !== S.nudged) { S.nudged = call.dataset.m; nudge(call); }
   }
 
   // The A and B tags on the map, at the middle of each block group's outline, shown while comparing.
@@ -1567,7 +1585,7 @@
         { d: 'Filter the block groups by income, car ownership, race and ethnicity, or poverty.', at: ['#controls .filters'] },
         // the card and the hint, the hint alone on the national map (until 2026-12-01 everything under the back button,
         // a metro's note too, so the number sat beside the note: the app pane's look, 2026-11-30)
-        { d: 'In a metro, select a block group to see its counts and compare it with another.', at: ['#card > .card', '#card > .hint'] },
+        { d: 'In a metro, select a block group to see its counts and compare it with another.', at: ['#card > .callout', '#card > .card', '#card > .hint'] },
       ],
     },
     routes: {
@@ -1580,7 +1598,7 @@
         { d: 'Switch between the map’s two tabs.', at: ['#panel .views'], hole: ['#panel .brand'] },
         { d: 'Search for an address, or choose a metro in the menu or on the map.', at: ['#search', '#metro'] },
         { d: 'Pause the buses and trains, or drag the time between 6:30 and 9:30 a.m.', at: ['#r-options .clock', '#r-options .play-row'] },
-        { d: 'Show or hide bus routes, rail and route lines.', at: ['#r-options .toggles'] },
+        { d: 'Show or hide the buses and the rail.', at: ['#r-options .toggles'] },
         { d: 'Darker greens mean more jobs per square mile; in a metro, blue lines are rail.', at: ['#legend'] },
         { d: 'In a metro, select a block group to see its nearby buses and the jobs it can reach.', at: ['#r-clickhint', '#r-sel'] },
       ],
@@ -1818,7 +1836,7 @@
   }
 
   // what routes.js uses of this page
-  window.WR = { map, styleReady, metaReady, routesIndexReady, getJSON, vurl, viewParam, hereURL, FLY_SPEED, homeBox, showCard };
+  window.WR = { map, styleReady, metaReady, routesIndexReady, getJSON, vurl, viewParam, hereURL, FLY_SPEED, homeBox, showCard, nudge };
 
   markTab();
   if (S.tab === 'access') startAccess();
