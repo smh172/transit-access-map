@@ -39,6 +39,6 @@ available under the Open Database License. Jobs from the U.S. Census Bureau, LEH
 Employment Statistics (LODES 8). Population, income, poverty, race and ethnicity, and vehicles from the Census
 Bureau's American Community Survey, 2018–22. Services from USDA (SNAP retailers), FDIC (Summary of Deposits), CMS (Provider of Services), IMLS
 (Public Libraries Survey) and NCES (IPEDS). Boundaries from the Census Bureau's 2020 cartographic boundary
-files. Routing was run on resources of the Ohio Supercomputer Center. Basemap by OpenFreeMap and
+files. Routing was run on resources of the Ohio Supercomputer Center and on the author's computer. Basemap by OpenFreeMap and
 OpenMapTiles. Address search by Nominatim. Map library: MapLibre GL JS; the vehicles on the Routes and buses tab are
 drawn with deck.gl.

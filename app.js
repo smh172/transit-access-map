@@ -1566,7 +1566,7 @@
         { d: 'Search for an address, or choose a metro in the menu or on the map.', at: ['#search', '#metro'] },
         { d: 'Pause the buses and trains, or drag the time between 6:30 and 9:30 a.m.', at: ['#r-options .clock', '#r-options .play-row'] },
         { d: 'Show or hide bus routes, rail and route lines.', at: ['#r-options .toggles'] },
-        { d: 'Darker greens mean more jobs per square mile.', at: ['#legend'] },
+        { d: 'Darker greens mean more jobs per square mile; in a metro, blue lines are rail.', at: ['#legend'] },
         { d: 'In a metro, select a block group to see its nearby buses and the jobs it can reach.', at: ['#r-clickhint', '#r-sel'] },
       ],
     },

@@ -183,17 +183,20 @@
     X.sources = `${modes} follow ${agTxt} schedules for a ${meta.weekday} in ${meta.month} ${meta.year}, not live locations. Jobs: LODES, ${meta.jobs_year}.`;
     X.hint = meta.runs ? '<strong>Select a block group</strong> to see its nearby buses and the jobs it can reach.'
       : '<strong>Select a block group</strong> to see the jobs it can reach.';
-    // the key, under the card
+    // the key: in the map's legend, under the jobs scale, so it stays in view while a block group is selected, with
+    // the blue of rail named (Sierra, 2026-11-30: "it doesnt seem to say anywhere the blue is rail. maybe where the
+    // buttons are to uncheck? or in the legend"; "its kind of weird theres no legend once you click into a
+    // neighborhood"). Until then it sat under the card, with "(blue: rail)" after the bus. The white dots stay
+    // (Sierra, 2026-11-19: "the legend can have the white dots but doesnt need the tails").
     X.anyRail = hasRail || hasFerry;
-    const other = hasRail && hasFerry ? 'rail or ferry' : hasRail ? 'rail' : 'ferry';
-    X.key = `
-    <svg width="54" height="22" aria-hidden="true"><circle cx="27" cy="11" r="9" fill="none" stroke="#d99a00" stroke-opacity="0.6"/><circle cx="27" cy="11" r="4.2" fill="#ffc61a" stroke="#1d2027" stroke-width="1.2"/></svg>
-    <span>A bus on its schedule${X.anyRail ? ` (blue: ${other})` : ''}</span>
-    <svg width="54" height="22" aria-hidden="true"><line x1="2" y1="6" x2="52" y2="6" stroke="#1d2027" stroke-width="4.5" stroke-linecap="round"/><line x1="2" y1="16" x2="52" y2="16" stroke="#1d2027" stroke-width="1.3" stroke-linecap="round"/></svg>
-    <span>Wider lines: more buses, 7 to 9 a.m.</span>
-    <svg width="54" height="22" aria-hidden="true"><circle cx="27" cy="11" r="4.5" fill="#ffffff" stroke="#1d2027" stroke-width="1.4"/></svg>
-    <span>A stop within a 5-minute walk of the selected block group</span>`;   // the white dots (Sierra, 2026-11-19: "the legend can have the white dots but doesnt need the tails")
     X.railText = hasRail && hasFerry ? 'Rail and ferries' : hasRail ? 'Rail' : 'Ferries';
+    X.key = `
+    <div class="lg-key">
+      <span>${swatch(INK, '#ffc61a', INK)}Bus routes</span>
+      ${X.anyRail ? `<span>${swatch(RAIL, RAIL, '#ffffff')}${X.railText}</span>` : ''}
+      <span class="lg-wide"><svg width="30" height="14" aria-hidden="true"><line x1="2" y1="3.5" x2="28" y2="3.5" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><line x1="2" y1="10.5" x2="28" y2="10.5" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/></svg>Wider lines: more ${X.anyRail ? 'trips' : 'buses'}, 7 to 9 a.m.</span>
+      <span class="lg-stop"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#ffffff" stroke="${INK}" stroke-width="1.4"/></svg>A stop within a 5-minute walk of the selected block group</span>
+    </div>`;
     // About these routes: plain points under a few headers (Sierra, 2026-11-17: "simplify the about these routes, maybe
     // bullet points"; "simpler nad technical language"; "i dont like the bold with periods in the about. just sort it
     // into relevent headers and keep it simple, no signposting")
@@ -227,8 +230,12 @@
     <div class="lg-title">Jobs per square mile, ${meta.jobs_year}</div>
     <div class="lg-bar">${greens.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
     <div class="lg-ticks">${jb.map((b, i) => `<span style="left:${((i + 1) / greens.length) * 100}%">${kfmt(b)}</span>`).join('')}</div>
-    <div class="lg-ends"><span>Fewer jobs</span><span>More jobs</span></div>`;
+    <div class="lg-ends"><span>Fewer jobs</span><span>More jobs</span></div>${X.key}`;
     return X;
+  }
+  // a line with a vehicle on it, in the colors the map draws (the key, and the Show boxes in index.html)
+  function swatch(line, fill, stroke) {
+    return `<svg width="30" height="14" aria-hidden="true"><line x1="2" y1="7" x2="28" y2="7" stroke="${line}" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="7" r="4.4" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/></svg>`;
   }
 
   // ---------- the tab's map layers: the national circles, and one metro's block groups, routes and stops ----------
@@ -458,13 +465,13 @@
         <li>Vehicles drawn with deck.gl.</li></ul>`;
   function nationalPanel() {
     document.title = TITLE;
+    $('legend').classList.remove('has-sel');
     $('r-back').hidden = true;
     $('r-note').hidden = true;
     $('r-clickhint-text').innerHTML = '<strong>Choose a metro</strong> or search for an address to see its public transit routes and buses.';
     $('r-clickhint').classList.remove('off');
     $('r-sel').classList.remove('on');
     $('r-sel').innerHTML = '';
-    $('r-key').style.display = 'none';
     $('r-t-rail-label').hidden = false;
     $('r-t-rail-text').textContent = 'Rail';
     // the map options stay where they are on every view, as on the Access tab, idle until a metro is chosen (Sierra,
@@ -486,8 +493,6 @@
     // the metro's note, where its schedule files leave out its main public transit or run none on the date
     $('r-note').textContent = M.meta.note || '';
     $('r-note').hidden = !M.meta.note;
-    $('r-key').innerHTML = M.key;
-    $('r-key').style.display = '';
     $('r-t-rail-label').hidden = !M.anyRail;
     $('r-t-rail-text').textContent = M.railText;
     for (const el of document.querySelectorAll('#r-options button, #r-options input')) el.disabled = false;
@@ -602,6 +607,8 @@
   function renderCard() {
     const el = $('r-sel');
     const g = hoverG || (sel ? sel.g : '');
+    // the key's white stop dot only while a block group is selected, when the dots are drawn (2026-11-30)
+    $('legend').classList.toggle('has-sel', !!sel);
     // one way back, in one place, hovering or not (Sierra, 2026-11-17: "when youre mousing over blocks the back to
     // national map disappears"): to the whole metro while a block group is selected, else out to the country
     $('r-back').innerHTML = sel ? `&lsaquo; Back to all of ${M.city}` : '&lsaquo; Back to the national map';

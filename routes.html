@@ -20,13 +20,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- each data folder's version, from its files' contents (publish/stamp_versions.py): every data file the page
        fetches carries its folder's version, so a page and its data change together -->
-  <meta name="data-versions" content="metros=7164e5b305,bg=d3f6e1dafb,acs=4e4b25aa0a,times=fc6caa3e38,routes=a356b7ef82">
+  <meta name="data-versions" content="metros=cbc52220fc,bg=d3f6e1dafb,acs=4e4b25aa0a,times=3bf7599884,routes=b0ee7f0a4c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="style.css?v=8c805bf832" rel="stylesheet">
-  <link rel="preload" href="routes.js?v=07f5c81d5b" as="script">
+  <link href="style.css?v=be75457485" rel="stylesheet">
+  <link rel="preload" href="routes.js?v=90d00b0966" as="script">
 </head>
 <!-- One page for the two tabs, Routes and buses and Jobs and essential services, on one map and one panel: a tab swaps
      the panel's contents and the map's layers without reloading (Sierra, 2026-11-17: "it would be cool if it doesnt
@@ -34,7 +34,7 @@
      build it"). data-tab is the tab the page opens on; routes.html is this page opening on the Routes and buses tab,
      written from this file by publish/make_routes_page.py, and the main address opens on that tab too (the script
      after the tabs). The routes tab's script, routes.js, loads on the first visit to that tab. -->
-<body data-tab="routes" data-routes="routes.js?v=07f5c81d5b">
+<body data-tab="routes" data-routes="routes.js?v=90d00b0966">
   <div id="app">
     <aside id="panel" aria-label="Metro and details">
       <header class="brand">
@@ -104,7 +104,7 @@
           <div id="r-clickhint" class="callout"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5l14.5 8.2-6.3 1.7-2.6 6.4z" fill="currentColor" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
             <span id="r-clickhint-text"><strong>Select a block group</strong> to see its nearby buses and the jobs it can reach.</span></div>
           <div id="r-sel" aria-live="polite"></div>
-          <div class="key" id="r-key"></div>
+          <!-- the key went into the map's legend on 2026-11-30, so it stays in view with a block group selected -->
           <p class="facts" id="r-sources"></p>
         </div>
       </div>
@@ -229,10 +229,12 @@
               <!-- "Bus routes", since the box shows or hides the buses and their route lines together (Sierra, 2026-11-19:
                    "buses can be changed to bus routes"; asked to choose between Bus, Rail, Route lines and her wording:
                    "Bus routes, as I said") -->
-              <label><input type="checkbox" id="r-t-bus" checked> Bus routes</label>
+              <!-- each box with the colors it shows: dark lines and yellow buses, blue rail (Sierra, 2026-11-30: "it
+                   doesnt seem to say anywhere the blue is rail. maybe where the buttons are to uncheck?") -->
+              <label><input type="checkbox" id="r-t-bus" checked> <svg class="sw" width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="#1d2027" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="6" r="3.8" fill="#ffc61a" stroke="#1d2027" stroke-width="1.2"/></svg>Bus routes</label>
               <!-- rail on its own, for a metro whose bus schedules are incomplete (Sierra, 2026-11-17: "maybe for those
                    cities a just rail toggle"); shown where the metro has rail or ferries -->
-              <label id="r-t-rail-label"><input type="checkbox" id="r-t-rail" checked> <span id="r-t-rail-text">Rail</span></label>
+              <label id="r-t-rail-label"><input type="checkbox" id="r-t-rail" checked> <svg class="sw" width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="#115697" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="6" r="3.8" fill="#115697" stroke="#ffffff" stroke-width="1.2"/></svg><span id="r-t-rail-text">Rail</span></label>
               <label><input type="checkbox" id="r-t-route" checked> Routes</label>
             </div>
           </div>
@@ -359,6 +361,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=eee226703f"></script>
+  <script src="app.js?v=7b1b2714f6"></script>
 </body>
 </html>
